@@ -1,56 +1,36 @@
 // src/components/Input/Input.js
 import React from "react";
 import { useFormContext, Controller } from "react-hook-form";
-import {
-  TextField,
-  IconButton,
-  InputAdornment,
-  FormControl,
-  FormLabel,
-} from "@mui/material";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { Input as AntInput } from "antd";
 import TextErrors from "../TextErrors/TextErrors";
 
 const Input = ({ label, name, isPassword, ...rest }) => {
   const { control } = useFormContext();
-  const [showPassword, setShowPassword] = React.useState(false);
+
+  const FieldComponent = isPassword ? AntInput.Password : AntInput;
 
   return (
     <div style={{ marginTop: 8 }}>
+      {label && (
+        <div htmlFor={name} style={{ marginBottom: 4, fontWeight: 500 }}>
+          {label}
+        </div>
+      )}
+
       <Controller
         name={name}
         control={control}
         render={({ field, fieldState: { error } }) => (
           <>
-            <FormControl fullWidth error={Boolean(error)}>
-              <FormLabel sx={{ color: error ? "error.main" : "text.primary" }}>
-                {label}
-              </FormLabel>
-
-              <TextField
-                fullWidth
-                id={name}
-                {...field}
-                {...rest}
-                type={isPassword && !showPassword ? "password" : "text"}
-                error={Boolean(error)}
-                helperText=""
-                InputProps={{
-                  endAdornment: isPassword && (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={() => setShowPassword((v) => !v)}
-                        edge="end"
-                      >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
-              />
-            </FormControl>
-
+            <FieldComponent
+              {...field}
+              {...rest}
+              id={name}
+              style={{
+                width: "100%",
+                ...(error ? { border: "1px solid red" } : {}),
+              }}
+            />
             {error && <TextErrors>{error.message}</TextErrors>}
           </>
         )}

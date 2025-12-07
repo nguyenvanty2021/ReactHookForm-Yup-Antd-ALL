@@ -1,13 +1,7 @@
 // src/components/Radio/Radio.js
 import React from "react";
 import { useFormContext, Controller } from "react-hook-form";
-import {
-  Radio as MUIRadio,
-  RadioGroup,
-  FormControl,
-  FormControlLabel,
-  FormLabel,
-} from "@mui/material";
+import { Radio as AntRadio } from "antd";
 import TextErrors from "../TextErrors/TextErrors";
 
 const Radio = ({ label, options, name, ...rest }) => {
@@ -15,41 +9,28 @@ const Radio = ({ label, options, name, ...rest }) => {
 
   return (
     <div style={{ marginTop: 8 }}>
+      {label && <div style={{ marginBottom: 4, fontWeight: 500 }}>{label}</div>}
+
       <Controller
         name={name}
         control={control}
-        render={({ field, fieldState: { error } }) => {
-          const showError = !!error;
+        render={({ field, fieldState: { error } }) => (
+          <>
+            <AntRadio.Group
+              {...field}
+              {...rest}
+              onChange={(e) => field.onChange(e.target.value)}
+            >
+              {options.map((opt) => (
+                <AntRadio key={opt.value} value={opt.value}>
+                  {opt.key}
+                </AntRadio>
+              ))}
+            </AntRadio.Group>
 
-          return (
-            <>
-              <FormControl
-                component="fieldset"
-                error={showError}
-                sx={{ mt: 2 }}
-              >
-                <FormLabel
-                  sx={{ color: showError ? "error.main" : "text.primary" }}
-                >
-                  {label}
-                </FormLabel>
-
-                <RadioGroup row {...field}>
-                  {options.map((opt) => (
-                    <FormControlLabel
-                      key={opt.value}
-                      value={opt.value}
-                      control={<MUIRadio {...rest} />}
-                      label={opt.key}
-                    />
-                  ))}
-                </RadioGroup>
-              </FormControl>
-
-              {showError && <TextErrors>{error.message}</TextErrors>}
-            </>
-          );
-        }}
+            {error && <TextErrors>{error.message}</TextErrors>}
+          </>
+        )}
       />
     </div>
   );

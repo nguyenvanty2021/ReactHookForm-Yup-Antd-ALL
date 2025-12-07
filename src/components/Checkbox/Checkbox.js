@@ -1,13 +1,7 @@
 // src/components/Checkbox/Checkbox.js
 import React from "react";
 import { useFormContext, Controller } from "react-hook-form";
-import {
-  Checkbox as MUICheckbox,
-  FormControl,
-  FormGroup,
-  FormControlLabel,
-  FormLabel,
-} from "@mui/material";
+import { Checkbox as AntCheckbox } from "antd";
 import TextErrors from "../TextErrors/TextErrors";
 
 const Checkbox = ({ label, options, name, ...rest }) => {
@@ -15,52 +9,38 @@ const Checkbox = ({ label, options, name, ...rest }) => {
 
   return (
     <div style={{ marginTop: 8 }}>
+      {label && <div style={{ marginBottom: 4, fontWeight: 500 }}>{label}</div>}
+
       <Controller
         name={name}
         control={control}
         defaultValue={[]}
         render={({ field, fieldState: { error } }) => {
           const value = Array.isArray(field.value) ? field.value : [];
-          const showError = !!error;
 
-          const handleChange = (optionValue) => (e) => {
-            let newValue;
-            if (e.target.checked) newValue = [...value, optionValue];
-            else newValue = value.filter((v) => v !== optionValue);
+          const toggle = (optionValue) => {
+            const exists = value.includes(optionValue);
+            const newValue = exists
+              ? value.filter((v) => v !== optionValue)
+              : [...value, optionValue];
             field.onChange(newValue);
           };
 
           return (
             <>
-              <FormControl
-                component="fieldset"
-                error={showError}
-                sx={{ mt: 2 }}
-              >
-                <FormLabel
-                  sx={{ color: showError ? "error.main" : "text.primary" }}
-                >
-                  {label}
-                </FormLabel>
+              {options.map((opt) => (
+                <div key={opt.value} style={{ marginTop: 4 }}>
+                  <AntCheckbox
+                    {...rest}
+                    checked={value.includes(opt.value)}
+                    onChange={() => toggle(opt.value)}
+                  >
+                    {opt.key}
+                  </AntCheckbox>
+                </div>
+              ))}
 
-                <FormGroup>
-                  {options.map((opt) => (
-                    <FormControlLabel
-                      key={opt.value}
-                      control={
-                        <MUICheckbox
-                          {...rest}
-                          checked={value.includes(opt.value)}
-                          onChange={handleChange(opt.value)}
-                        />
-                      }
-                      label={opt.key}
-                    />
-                  ))}
-                </FormGroup>
-              </FormControl>
-
-              {showError && <TextErrors>{error.message}</TextErrors>}
+              {error && <TextErrors>{error.message}</TextErrors>}
             </>
           );
         }}
